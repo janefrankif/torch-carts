@@ -1,0 +1,6 @@
+{
+  "name": "Torch Carts",
+  "description": "Premium Torch Carts e-commerce shop featuring THC-A Live Resin disposables, Delta-8/9 vape carts, liquid diamonds, edibles, wax concentrates, and smart hardware.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

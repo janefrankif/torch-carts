@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="logoObsidian" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#19191F"/>
+      <stop offset="100%" stop-color="#09090B"/>
+    </linearGradient>
+    <linearGradient id="logoGold" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#9A6B2F"/>
+      <stop offset="52%" stop-color="#D49B4B"/>
+      <stop offset="100%" stop-color="#F6DBAA"/>
+    </linearGradient>
+    <linearGradient id="logoDiamond" x1="50%" y1="0%" x2="50%" y2="100%">
+      <stop offset="0%" stop-color="#FFF7E8"/>
+      <stop offset="100%" stop-color="#D49B4B"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Luxury Crest Emblem -->
+  <rect x="20" y="20" width="472" height="472" rx="108" fill="url(#logoObsidian)" stroke="url(#logoGold)" stroke-width="12"/>
+  <circle cx="256" cy="256" r="184" fill="none" stroke="#D49B4B" stroke-opacity="0.25" stroke-width="3"/>
+
+  <!-- Precision Torch Flame & Cartridge Monogram -->
+  <g transform="translate(256, 256)">
+    <!-- Sculpted Flame -->
+    <path d="M 0 -142 C 44 -88, 70 -44, 52 4 C 39 36, 17 50, 0 54 C -17 50, -39 36, -52 4 C -70 -44, -44 -88, 0 -142 Z" fill="url(#logoGold)"/>
+    <!-- Cutout Chamber -->
+    <path d="M 0 -86 C 19 -54, 28 -26, 19 2 C 12 19, 6 27, 0 30 C -6 27, -12 19, -19 2 C -28 -26, -19 -54, 0 -86 Z" fill="#09090B"/>
+    <!-- Diamond Facet -->
+    <polygon points="0,-54 14,-14 0,16 -14,-14" fill="url(#logoDiamond)"/>
+
+    <!-- Minimalist 510 Collar & Threads -->
+    <rect x="-40" y="70" width="80" height="15" rx="4" fill="url(#logoGold)"/>
+    <rect x="-26" y="94" width="52" height="13" rx="3.5" fill="#F6DBAA" fill-opacity="0.88"/>
+    <rect x="-15" y="116" width="30" height="11" rx="3" fill="#9A6B2F"/>
+  </g>
+</svg>

@@ -1,0 +1,55 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@theme inline {
+  --font-display: "Comic Sans MS", "Comic Sans", var(--font-comic-neue), cursive;
+  --font-sans: "Comic Sans MS", "Comic Sans", var(--font-comic-neue), cursive;
+  --font-mono: "Comic Sans MS", "Comic Sans", var(--font-comic-neue), cursive;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #ffffff;
+    color: #111114;
+    font-family: "Comic Sans MS", "Comic Sans", var(--font-comic-neue), cursive;
+  }
+
+  body {
+    background-color: #ffffff;
+    color: #111114;
+    font-family: "Comic Sans MS", "Comic Sans", var(--font-comic-neue), cursive;
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3, h4, h5, h6, p, a, span, button, input, select, textarea, li, td, th {
+    font-family: "Comic Sans MS", "Comic Sans", var(--font-comic-neue), cursive;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: #f4f4f6;
+}
+::-webkit-scrollbar-thumb {
+  background: #d4d4d8;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #b87d2b;
+}

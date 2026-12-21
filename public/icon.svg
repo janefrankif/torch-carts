@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="obsidianBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#17171C"/>
+      <stop offset="100%" stop-color="#09090B"/>
+    </linearGradient>
+    <linearGradient id="goldLeaf" x1="15%" y1="100%" x2="85%" y2="0%">
+      <stop offset="0%" stop-color="#9A6B2F"/>
+      <stop offset="50%" stop-color="#D49B4B"/>
+      <stop offset="100%" stop-color="#F5D7A1"/>
+    </linearGradient>
+    <linearGradient id="amberCore" x1="50%" y1="100%" x2="50%" y2="0%">
+      <stop offset="0%" stop-color="#D49B4B"/>
+      <stop offset="100%" stop-color="#FFF5E1"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Refined Obsidian Squircle -->
+  <rect x="16" y="16" width="480" height="480" rx="112" fill="url(#obsidianBg)" stroke="url(#goldLeaf)" stroke-width="14"/>
+
+  <!-- Subtle Inner Hairline Frame -->
+  <rect x="44" y="44" width="424" height="424" rx="88" fill="none" stroke="#D49B4B" stroke-opacity="0.22" stroke-width="3"/>
+
+  <!-- Geometric Torch Flame + Vaporizer Emblem -->
+  <g transform="translate(256, 256)">
+    <!-- Outer Sculpted Flame Silhouette -->
+    <path d="M 0 -148 C 46 -92, 74 -46, 54 4 C 41 36, 18 52, 0 56 C -18 52, -41 36, -54 4 C -74 -46, -46 -92, 0 -148 Z" fill="url(#goldLeaf)"/>
+    <!-- Inner Liquid Diamond Core -->
+    <path d="M 0 -92 C 20 -58, 30 -28, 20 2 C 13 20, 6 28, 0 32 C -6 28, -13 20, -20 2 C -30 -28, -20 -58, 0 -92 Z" fill="#09090B"/>
+    <path d="M 0 -58 L 14 -14 L 0 18 L -14 -14 Z" fill="url(#amberCore)"/>
+
+    <!-- Precision 510 Hardware Base -->
+    <rect x="-42" y="72" width="84" height="16" rx="4" fill="url(#goldLeaf)"/>
+    <rect x="-28" y="98" width="56" height="14" rx="4" fill="#F5D7A1" fill-opacity="0.85"/>
+    <rect x="-16" y="120" width="32" height="12" rx="3" fill="#9A6B2F"/>
+  </g>
+</svg>
