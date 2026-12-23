@@ -115,20 +115,15 @@ export function Footer() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8">
           {/* Brand Info */}
           <div className="lg:col-span-2 space-y-3">
-            <Link href="/" className="flex items-center gap-3">
-              <div className="w-8 h-8 relative shrink-0">
-                <Image
-                  src="/logo.svg"
-                  alt="Torch Carts Official Logo"
-                  width={32}
-                  height={32}
-                  className="w-8 h-8 object-contain"
-                  referrerPolicy="no-referrer"
-                />
-              </div>
-              <span className="text-lg font-bold text-white uppercase tracking-[0.04em]">
-                Torch <span className="text-[#B87D2B]">Carts</span>
-              </span>
+            <Link href="/" className="inline-flex items-center" aria-label="Torch Carts Home">
+              <Image
+                src="/assets/aistudio/images_edee2a51.png"
+                alt="Torch Carts Official Logo"
+                width={738}
+                height={228}
+                className="h-8 w-auto object-contain"
+                referrerPolicy="no-referrer"
+              />
             </Link>
 
             <p className="text-xs text-zinc-400 leading-relaxed max-w-sm">

@@ -49,25 +49,16 @@ export function Header() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between gap-4">
           {/* Brand Logo */}
-          <Link href="/" className="flex items-center gap-3 group shrink-0">
-            <div className="w-10 h-10 relative shrink-0">
-              <Image
-                src="/logo.svg"
-                alt="Torch Carts Official Logo"
-                width={40}
-                height={40}
-                className="w-10 h-10 object-contain group-hover:scale-[1.03] transition-transform duration-300"
-                referrerPolicy="no-referrer"
-              />
-            </div>
-            <div className="flex flex-col leading-none">
-              <span className="text-lg sm:text-xl font-bold tracking-[0.04em] uppercase text-white">
-                Torch <span className="text-[#B87D2B]">Carts</span>
-              </span>
-              <span className="text-[10px] uppercase tracking-[0.18em] text-zinc-400 mt-1">
-                Vapor Atelier
-              </span>
-            </div>
+          <Link href="/" className="flex items-center group shrink-0" aria-label="Torch Carts Home">
+            <Image
+              src="/assets/aistudio/images_edee2a51.png"
+              alt="Torch Carts Official Logo"
+              width={738}
+              height={228}
+              priority
+              className="h-8 sm:h-9 w-auto object-contain group-hover:opacity-90 transition-opacity duration-200"
+              referrerPolicy="no-referrer"
+            />
           </Link>
 
           {/* Desktop Navigation */}

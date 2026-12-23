@@ -91,7 +91,9 @@ export default async function GuideDetailPage({
           url: SITE_URL,
           logo: {
             '@type': 'ImageObject',
-            url: `${SITE_URL}/logo.svg`,
+            url: `${SITE_URL}/assets/aistudio/images_edee2a51.png`,
+            width: 738,
+            height: 228,
           },
         },
       },

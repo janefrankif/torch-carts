@@ -35,17 +35,16 @@ export function SearchOverlay() {
         {/* Header */}
         <div className="flex items-center justify-between pb-4 border-b border-zinc-200">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 relative shrink-0">
-              <Image
-                src="/logo.svg"
-                alt="Torch Carts Logo"
-                width={32}
-                height={32}
-                className="w-8 h-8 object-contain"
-                referrerPolicy="no-referrer"
-              />
-            </div>
-            <h2 className="text-xl font-bold text-zinc-900">Search Catalog</h2>
+            <Image
+              src="/assets/aistudio/images_edee2a51.png"
+              alt="Torch Carts Official Logo"
+              width={738}
+              height={228}
+              className="h-6 w-auto object-contain shrink-0"
+              referrerPolicy="no-referrer"
+            />
+            <span className="text-zinc-300" aria-hidden="true">|</span>
+            <h2 className="text-lg font-bold text-zinc-900">Search Catalog</h2>
           </div>
 
           <button

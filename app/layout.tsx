@@ -44,10 +44,10 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: '/icon.svg', type: 'image/svg+xml' },
+      { url: '/assets/aistudio/images_edee2a51.png', type: 'image/png' },
     ],
-    shortcut: '/icon.svg',
-    apple: '/logo.svg',
+    shortcut: '/assets/aistudio/images_edee2a51.png',
+    apple: '/assets/aistudio/images_edee2a51.png',
   },
   openGraph: {
     type: 'website',
@@ -58,10 +58,10 @@ export const metadata: Metadata = {
     description: SITE_DESCRIPTION,
     images: [
       {
-        url: '/hero-cover.jpg',
-        width: 2400,
-        height: 1350,
-        alt: 'Torch Carts Premium Vape Cartridges',
+        url: '/assets/aistudio/images_edee2a51.png',
+        width: 738,
+        height: 228,
+        alt: 'Torch Carts Official Logo',
       },
     ],
   },
@@ -69,7 +69,7 @@ export const metadata: Metadata = {
     card: 'summary_large_image',
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
-    images: ['/hero-cover.jpg'],
+    images: ['/assets/aistudio/images_edee2a51.png'],
   },
   robots: {
     index: true,
@@ -97,11 +97,11 @@ function buildGoogleSearchStructuredData() {
         url: SITE_URL,
         logo: {
           '@type': 'ImageObject',
-          url: `${SITE_URL}/logo.svg`,
-          width: 512,
-          height: 512,
+          url: `${SITE_URL}/assets/aistudio/images_edee2a51.png`,
+          width: 738,
+          height: 228,
         },
-        image: `${SITE_URL}/logo.svg`,
+        image: `${SITE_URL}/assets/aistudio/images_edee2a51.png`,
         description: SITE_DESCRIPTION,
       },
       {
@@ -127,7 +127,7 @@ function buildGoogleSearchStructuredData() {
         '@id': `${SITE_URL}/#store`,
         name: 'Torch Carts Official Store',
         url: SITE_URL,
-        image: `${SITE_URL}/logo.svg`,
+        image: `${SITE_URL}/assets/aistudio/images_edee2a51.png`,
         priceRange: '$$',
         paymentAccepted: 'Apple Pay, Venmo, Chime',
         currenciesAccepted: 'USD',

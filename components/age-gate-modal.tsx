@@ -24,13 +24,13 @@ export function AgeGateModal() {
   return (
     <div className="fixed inset-0 z-50 overflow-hidden bg-zinc-950/60 backdrop-blur-md flex items-center justify-center p-4 sm:p-6">
       <div className="max-w-md w-full bg-white border border-zinc-200 rounded-xl shadow-2xl p-7 sm:p-8 text-center space-y-6 relative overflow-hidden">
-        <div className="w-16 h-16 mx-auto relative">
+        <div className="flex justify-center">
           <Image
-            src="/logo.svg"
-            alt="Torch Carts Emblem"
-            width={64}
-            height={64}
-            className="w-16 h-16 object-contain"
+            src="/assets/aistudio/images_edee2a51.png"
+            alt="Torch Carts Official Logo"
+            width={738}
+            height={228}
+            className="h-10 sm:h-11 w-auto object-contain"
             referrerPolicy="no-referrer"
           />
         </div>

@@ -64,19 +64,18 @@ export function CartDrawer() {
           {/* Header */}
           <div className="p-5 border-b border-zinc-200 bg-zinc-50 flex items-center justify-between">
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 relative shrink-0">
-                <Image
-                  src="/logo.svg"
-                  alt="Torch Carts Logo"
-                  width={32}
-                  height={32}
-                  className="w-8 h-8 object-contain"
-                  referrerPolicy="no-referrer"
-                />
-              </div>
+              <Image
+                src="/assets/aistudio/images_edee2a51.png"
+                alt="Torch Carts Official Logo"
+                width={738}
+                height={228}
+                className="h-6 w-auto object-contain shrink-0"
+                referrerPolicy="no-referrer"
+              />
+              <span className="text-zinc-300" aria-hidden="true">|</span>
               <div>
-                <h2 className="text-base font-bold text-zinc-900">Shopping Cart</h2>
-                <p className="text-[11px] text-zinc-500 tabular-nums">
+                <h2 className="text-sm font-bold text-zinc-900 leading-tight">Cart</h2>
+                <p className="text-[11px] text-zinc-500 tabular-nums leading-tight">
                   {cart.length} {cart.length === 1 ? 'item' : 'items'}
                 </p>
               </div>
