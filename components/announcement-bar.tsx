@@ -16,6 +16,11 @@ const ANNOUNCEMENTS = [
   },
   {
     icon: ShieldCheck,
+    text: 'Minimum order requirement is $100 on all orders',
+    highlight: '$100 MINIMUM',
+  },
+  {
+    icon: ShieldCheck,
     text: '2018 Farm Bill compliant & 3rd-party batch COA verified',
     highlight: 'LAB VERIFIED',
   },

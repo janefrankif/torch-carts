@@ -1,79 +1,116 @@
 import { NextRequest, NextResponse } from 'next/server';
-import nodemailer from 'nodemailer';
+import {
+  createZohoTransporter,
+  escapeHtml,
+  getZohoMailConfig,
+  isValidEmail,
+  stripHeaderBreaks,
+} from '@/lib/mail';
+
+export const runtime = 'nodejs';
+
+function sanitizeText(value: unknown, maxLength = 2000): string {
+  if (typeof value !== 'string') return '';
+  return value.trim().slice(0, maxLength);
+}
 
 export async function POST(req: NextRequest) {
   try {
-    const { name, email, subject, message, batchNumber } = await req.json();
-
-    if (!email || !message) {
+    const body = await req.json().catch(() => null);
+    if (!body || typeof body !== 'object') {
       return NextResponse.json(
-        { success: false, error: 'Email and message are required fields.' },
+        { success: false, error: 'Invalid request body.' },
         { status: 400 }
       );
     }
 
-    const host = process.env.ZOHO_MAIL_HOST || 'smtp.zoho.com';
-    const port = parseInt(process.env.ZOHO_MAIL_PORT || '465', 10);
-    const user = process.env.ZOHO_MAIL_USER;
-    const pass = process.env.ZOHO_MAIL_PASSWORD;
-    const from = process.env.ZOHO_MAIL_FROM || `Torch Carts Support <${user || 'support@torchcarts.com'}>`;
-    const to = process.env.ZOHO_MAIL_TO || 'support@torchcarts.com';
+    const { name, email, subject, message, batchNumber } = body as {
+      name?: unknown;
+      email?: unknown;
+      subject?: unknown;
+      message?: unknown;
+      batchNumber?: unknown;
+    };
 
-    console.log(`[Contact Form] Submission received from ${name} (${email})`);
+    const cleanEmail = isValidEmail(email) ? email.trim() : '';
+    const cleanMessage = sanitizeText(message, 4000);
+    const cleanName = sanitizeText(name, 120) || 'Customer';
+    const cleanSubject = stripHeaderBreaks(subject, 160) || 'New Customer Inquiry';
+    const cleanBatch = sanitizeText(batchNumber, 80) || 'N/A';
 
-    if (user && pass) {
-      const transporter = nodemailer.createTransport({
-        host,
-        port,
-        secure: port === 465,
-        auth: {
-          user,
-          pass,
-        },
-      });
-
-      // Send inquiry to merchant team
-      await transporter.sendMail({
-        from,
-        to,
-        replyTo: email,
-        subject: `[Torch Carts Contact] ${subject || 'New Customer Inquiry'}`,
-        text: `Name: ${name}\nEmail: ${email}\nBatch Ref: ${batchNumber || 'N/A'}\n\nMessage:\n${message}`,
-        html: `
-          <div style="font-family: Arial, sans-serif; background-color: #0d0f12; color: #ffffff; padding: 25px; border-radius: 8px;">
-            <h3 style="color: #f59e0b;">New Customer Inquiry - Torch Carts</h3>
-            <p><strong>Name:</strong> ${name || 'N/A'}</p>
-            <p><strong>Email:</strong> ${email}</p>
-            <p><strong>Batch Ref / COA ID:</strong> ${batchNumber || 'N/A'}</p>
-            <p><strong>Subject:</strong> ${subject || 'General Inquiry'}</p>
-            <div style="background-color: #1f2937; padding: 15px; border-radius: 6px; margin-top: 15px; border-left: 4px solid #f59e0b;">
-              <p style="margin: 0; white-space: pre-wrap;">${message}</p>
-            </div>
-          </div>
-        `,
-      });
-
-      // Send automated confirmation receipt to customer
-      await transporter.sendMail({
-        from,
-        to: email,
-        subject: `We've received your message - Torch Carts Support`,
-        text: `Hi ${name || 'Valued Customer'},\n\nThank you for contacting Torch Carts. Our support specialists have received your message regarding "${subject || 'General Inquiry'}" and will respond within 24 business hours.\n\nBest regards,\nTorch Carts Support Team`,
-      });
-
-      console.log(`[Zoho Mail SMTP] Contact email dispatched via Zoho Mail to ${to}`);
-    } else {
-      console.log(`[Zoho Mail SMTP Simulation] Credentials not configured. Simulated contact email from ${email}`);
+    if (!cleanEmail || !cleanMessage) {
+      return NextResponse.json(
+        { success: false, error: 'A valid email address and message are required.' },
+        { status: 400 }
+      );
     }
+
+    const mailConfig = getZohoMailConfig();
+
+    if (mailConfig) {
+      const transporter = createZohoTransporter(mailConfig);
+
+      const [merchantResult, customerResult] = await Promise.allSettled([
+        transporter.sendMail({
+          from: mailConfig.from,
+          to: mailConfig.siteEmail,
+          replyTo: cleanEmail,
+          subject: stripHeaderBreaks(`[Torch Carts Contact] ${cleanSubject}`),
+          text: `Name: ${cleanName}\nEmail: ${cleanEmail}\nOrder / Batch Ref: ${cleanBatch}\nSubject: ${cleanSubject}\n\nMessage:\n${cleanMessage}`,
+          html: `
+            <div style="font-family: Arial, sans-serif; background-color: #0d0f12; color: #ffffff; padding: 25px; border-radius: 8px; max-width: 600px;">
+              <h3 style="color: #f59e0b; margin-top: 0;">New Customer Inquiry - Torch Carts</h3>
+              <p><strong>Name:</strong> ${escapeHtml(cleanName)}</p>
+              <p><strong>Email:</strong> ${escapeHtml(cleanEmail)}</p>
+              <p><strong>Order # / Batch Ref:</strong> ${escapeHtml(cleanBatch)}</p>
+              <p><strong>Subject:</strong> ${escapeHtml(cleanSubject)}</p>
+              <div style="background-color: #1f2937; padding: 15px; border-radius: 6px; margin-top: 15px; border-left: 4px solid #f59e0b;">
+                <p style="margin: 0; white-space: pre-wrap;">${escapeHtml(cleanMessage)}</p>
+              </div>
+            </div>
+          `,
+        }),
+        transporter.sendMail({
+          from: mailConfig.from,
+          to: cleanEmail,
+          replyTo: mailConfig.siteEmail,
+          subject: `We've received your message - Torch Carts Support`,
+          text: `Hi ${cleanName},\n\nThank you for contacting Torch Carts. Our support team has received your message regarding "${cleanSubject}" and will respond within 24 business hours.\n\nBest regards,\nTorch Carts Support Team`,
+        }),
+      ]);
+
+      if (merchantResult.status === 'rejected') {
+        console.error('[Zoho Mail SMTP] Failed to send contact notification:', merchantResult.reason);
+        return NextResponse.json(
+          { success: false, error: 'Unable to deliver your message right now. Please try again.' },
+          { status: 500 }
+        );
+      }
+
+      if (customerResult.status === 'rejected') {
+        console.error('[Zoho Mail SMTP] Failed to send contact auto-reply:', customerResult.reason);
+      } else {
+        console.log('[Zoho Mail SMTP] Contact inquiry delivered to site inbox and customer.');
+      }
+
+      return NextResponse.json({
+        success: true,
+        emailMode: 'smtp',
+        message: 'Thank you! Your message has been sent to Torch Carts Support. We will reply shortly.',
+      });
+    }
+
+    console.log('[Zoho Mail SMTP Simulation] Credentials not set in env. Simulated contact email.');
 
     return NextResponse.json({
       success: true,
-      message: 'Thank you! Your message has been sent to Torch Carts Support. We will reply shortly.',
+      emailMode: 'simulated',
+      message: 'Thank you! Your message has been received by Torch Carts Support. We will reply shortly.',
     });
-  } catch (error: any) {
+  } catch (error) {
     console.error('[Contact Error]', error);
     return NextResponse.json(
-      { success: false, error: error?.message || 'Failed to send message.' },
+      { success: false, error: 'Failed to send message. Please try again.' },
       { status: 500 }
     );
   }

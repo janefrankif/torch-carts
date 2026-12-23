@@ -2,6 +2,12 @@
 
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { Product } from './products';
+import {
+  FREE_SHIPPING_THRESHOLD,
+  MINIMUM_ORDER_AMOUNT,
+  VALID_COUPON_CODE,
+  VALID_COUPON_DISCOUNT_RATE,
+} from './order-constants';
 
 export interface CartItem {
   id: string; // unique item key: productId + flavor
@@ -31,6 +37,9 @@ interface CartContextType {
   total: number;
   freeShippingThreshold: number;
   amountNeededForFreeShipping: number;
+  minimumOrderAmount: number;
+  amountNeededForMinimumOrder: number;
+  meetsMinimumOrder: boolean;
   ageVerified: boolean;
   isAgeVerified: boolean;
   verifyAge: () => void;
@@ -55,7 +64,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const [wishlist, setWishlist] = useState<string[]>([]);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
-  const freeShippingThreshold = 50.0;
+  const freeShippingThreshold = FREE_SHIPPING_THRESHOLD;
+  const minimumOrderAmount = MINIMUM_ORDER_AMOUNT;
 
   // Load state from localStorage on mount (deferred to prevent hydration mismatch and lint warning)
   useEffect(() => {
@@ -73,9 +83,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         }
 
         const savedCoupon = localStorage.getItem('torch_coupon');
-        if (savedCoupon === 'TORCH20') {
-          setCouponCode('TORCH20');
-          setDiscountPercent(0.20);
+        if (savedCoupon === VALID_COUPON_CODE) {
+          setCouponCode(VALID_COUPON_CODE);
+          setDiscountPercent(VALID_COUPON_DISCOUNT_RATE);
         }
       } catch (e) {
         console.error('Failed loading local state', e);
@@ -147,10 +157,10 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const applyCoupon = (code: string): boolean => {
     const cleanCode = code.trim().toUpperCase();
-    if (cleanCode === 'TORCH20') {
-      setCouponCode('TORCH20');
-      setDiscountPercent(0.20);
-      localStorage.setItem('torch_coupon', 'TORCH20');
+    if (cleanCode === VALID_COUPON_CODE) {
+      setCouponCode(VALID_COUPON_CODE);
+      setDiscountPercent(VALID_COUPON_DISCOUNT_RATE);
+      localStorage.setItem('torch_coupon', VALID_COUPON_CODE);
       showToast('🎉 Promo code TORCH20 applied! 20% discount unlocked!');
       return true;
     } else {
@@ -193,6 +203,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
   const discount = subtotal * discountPercent;
   const total = Math.max(0, subtotal - discount);
   const amountNeededForFreeShipping = Math.max(0, freeShippingThreshold - subtotal);
+  const amountNeededForMinimumOrder = Math.max(0, minimumOrderAmount - subtotal);
+  const meetsMinimumOrder = subtotal >= minimumOrderAmount;
 
   return (
     <CartContext.Provider
@@ -217,6 +229,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         total,
         freeShippingThreshold,
         amountNeededForFreeShipping,
+        minimumOrderAmount,
+        amountNeededForMinimumOrder,
+        meetsMinimumOrder,
         ageVerified,
         isAgeVerified: ageVerified,
         verifyAge,

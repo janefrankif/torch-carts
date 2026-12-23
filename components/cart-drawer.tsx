@@ -32,13 +32,17 @@ export function CartDrawer() {
     removeCoupon,
     freeShippingThreshold,
     amountNeededForFreeShipping,
+    minimumOrderAmount,
+    amountNeededForMinimumOrder,
+    meetsMinimumOrder,
   } = useCart();
 
   const [inputCoupon, setInputCoupon] = useState('');
 
   if (!isCartOpen) return null;
 
-  const progressPercent = Math.min(100, (subtotal / freeShippingThreshold) * 100);
+  const progressPercent = Math.min(100, (subtotal / minimumOrderAmount) * 100);
+  const shippingProgressPercent = Math.min(100, (subtotal / freeShippingThreshold) * 100);
   const shippingCost = amountNeededForFreeShipping === 0 ? 0 : 4.99;
 
   const handleApplyCode = (e: React.FormEvent) => {
@@ -88,18 +92,18 @@ export function CartDrawer() {
             </button>
           </div>
 
-          {/* Free Shipping Progress */}
+          {/* Minimum Order & Free Shipping Progress */}
           <div className="bg-zinc-50 px-5 py-3 border-b border-zinc-200 text-xs">
-            {amountNeededForFreeShipping > 0 ? (
+            {!meetsMinimumOrder ? (
               <div className="space-y-2">
-                <div className="flex items-center justify-between text-zinc-700 text-[11px]">
-                  <span className="inline-flex items-center gap-1.5">
-                    <Truck className="w-3.5 h-3.5 text-[#B87D2B]" />
+                <div className="flex items-center justify-between text-zinc-800 text-[11px]">
+                  <span className="inline-flex items-center gap-1.5 font-bold">
+                    <ShoppingBag className="w-3.5 h-3.5 text-[#B87D2B]" />
                     Add{' '}
                     <strong className="text-[#B87D2B] tabular-nums">
-                      ${amountNeededForFreeShipping.toFixed(2)}
+                      ${amountNeededForMinimumOrder.toFixed(2)}
                     </strong>{' '}
-                    for Free Shipping
+                    more for ${minimumOrderAmount.toFixed(0)} min. order
                   </span>
                   <span className="tabular-nums text-zinc-500">{Math.round(progressPercent)}%</span>
                 </div>
@@ -110,10 +114,32 @@ export function CartDrawer() {
                   />
                 </div>
               </div>
+            ) : amountNeededForFreeShipping > 0 ? (
+              <div className="space-y-2">
+                <div className="flex items-center justify-between text-zinc-700 text-[11px]">
+                  <span className="inline-flex items-center gap-1.5">
+                    <Truck className="w-3.5 h-3.5 text-[#B87D2B]" />
+                    Add{' '}
+                    <strong className="text-[#B87D2B] tabular-nums">
+                      ${amountNeededForFreeShipping.toFixed(2)}
+                    </strong>{' '}
+                    for Free Shipping
+                  </span>
+                  <span className="tabular-nums text-zinc-500">
+                    {Math.round(shippingProgressPercent)}%
+                  </span>
+                </div>
+                <div className="w-full h-1.5 bg-zinc-200 rounded-full overflow-hidden">
+                  <div
+                    className="h-full bg-[#B87D2B] transition-all duration-300"
+                    style={{ width: `${shippingProgressPercent}%` }}
+                  />
+                </div>
+              </div>
             ) : (
               <div className="flex items-center gap-2 text-emerald-700 text-[11px] font-bold">
                 <Check className="w-4 h-4" />
-                <span>Complimentary expedited shipping unlocked</span>
+                <span>${minimumOrderAmount.toFixed(0)} minimum met · Free expedited shipping unlocked</span>
               </div>
             )}
           </div>
@@ -283,13 +309,24 @@ export function CartDrawer() {
                 >
                   View Cart
                 </Link>
-                <Link
-                  href="/checkout"
-                  onClick={() => setIsCartOpen(false)}
-                  className="bg-[#B87D2B] hover:bg-[#9F6A21] text-white font-bold text-xs uppercase tracking-[0.1em] py-3 rounded-md transition-colors text-center"
-                >
-                  Checkout
-                </Link>
+                {meetsMinimumOrder ? (
+                  <Link
+                    href="/checkout"
+                    onClick={() => setIsCartOpen(false)}
+                    className="bg-[#B87D2B] hover:bg-[#9F6A21] text-white font-bold text-xs uppercase tracking-[0.1em] py-3 rounded-md transition-colors text-center"
+                  >
+                    Checkout
+                  </Link>
+                ) : (
+                  <button
+                    type="button"
+                    disabled
+                    className="bg-zinc-200 text-zinc-500 font-bold text-xs uppercase tracking-[0.1em] py-3 rounded-md text-center cursor-not-allowed"
+                    title={`Add $${amountNeededForMinimumOrder.toFixed(2)} more to reach the $${minimumOrderAmount.toFixed(0)} minimum order`}
+                  >
+                    Min. ${minimumOrderAmount.toFixed(0)}
+                  </button>
+                )}
               </div>
 
               <div className="flex items-center justify-center gap-2 text-[11px] text-zinc-500">

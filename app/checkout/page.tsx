@@ -94,6 +94,9 @@ export default function CheckoutPage() {
     applyCoupon,
     removeCoupon,
     amountNeededForFreeShipping,
+    minimumOrderAmount,
+    amountNeededForMinimumOrder,
+    meetsMinimumOrder,
     clearCart,
     showToast,
   } = useCart();
@@ -145,6 +148,13 @@ export default function CheckoutPage() {
       return;
     }
 
+    if (!meetsMinimumOrder) {
+      setErrorMessage(
+        `Minimum order amount is $${minimumOrderAmount.toFixed(2)}. Add $${amountNeededForMinimumOrder.toFixed(2)} more to place your order.`
+      );
+      return;
+    }
+
     if (!ageConfirmed) {
       setErrorMessage('Please confirm you are 21 years of age or older to place your order.');
       return;
@@ -172,18 +182,27 @@ export default function CheckoutPage() {
           items: snapshotItems,
           customer: formData,
           paymentMethod: chosenMethod.label,
+          couponCode,
           subtotal: snapshotSubtotal,
           discount: snapshotDiscount,
           shipping: snapshotShipping,
           total: snapshotTotal,
         }),
       });
-      const data = await res.json();
-      if (data?.success && data?.orderId) {
+      const data = await res.json().catch(() => null);
+      if (!res.ok || !data?.success) {
+        setErrorMessage(
+          data?.error || 'Unable to submit your order right now. Please try again.'
+        );
+        return;
+      }
+      if (data?.orderId) {
         resolvedOrderId = data.orderId;
       }
     } catch (err) {
-      console.error('Order submission fallback triggered:', err);
+      console.error('Order submission failed:', err);
+      setErrorMessage('Network error submitting your order. Please try again.');
+      return;
     } finally {
       setSubmitting(false);
     }
@@ -390,7 +409,8 @@ export default function CheckoutPage() {
             <div>
               <h2 className="text-2xl font-bold text-zinc-900">No items in your cart</h2>
               <p className="text-sm text-zinc-600 mt-2">
-                Add items from our shop before proceeding to checkout.
+                Add items from our shop before proceeding to checkout. Minimum order is $
+                {minimumOrderAmount.toFixed(2)}.
               </p>
             </div>
             <Link
@@ -400,6 +420,49 @@ export default function CheckoutPage() {
               <span>Explore Shop</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
+          </div>
+        ) : !meetsMinimumOrder ? (
+          <div className="bg-zinc-50 border border-zinc-200 rounded-xl p-12 text-center max-w-xl mx-auto space-y-5">
+            <div className="w-16 h-16 rounded-xl bg-white border border-zinc-200 flex items-center justify-center mx-auto">
+              <ShoppingBag className="w-7 h-7 text-[#B87D2B]" />
+            </div>
+            <div className="space-y-2">
+              <h2 className="text-2xl font-bold text-zinc-900">
+                Minimum order is ${minimumOrderAmount.toFixed(2)}
+              </h2>
+              <p className="text-sm text-zinc-600 tabular-nums">
+                Your current subtotal is{' '}
+                <strong className="text-zinc-900">${subtotal.toFixed(2)}</strong>. Please add{' '}
+                <strong className="text-[#B87D2B]">
+                  ${amountNeededForMinimumOrder.toFixed(2)}
+                </strong>{' '}
+                more in items to continue to checkout.
+              </p>
+            </div>
+            <div className="w-full max-w-sm mx-auto h-2 bg-zinc-200 rounded-full overflow-hidden">
+              <div
+                className="h-full bg-[#B87D2B] transition-all duration-300"
+                style={{
+                  width: `${Math.min(100, (subtotal / minimumOrderAmount) * 100)}%`,
+                }}
+              />
+            </div>
+            <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
+              <Link
+                href="/shop"
+                className="inline-flex items-center gap-2 bg-[#B87D2B] hover:bg-[#9F6A21] text-white font-bold text-xs uppercase tracking-[0.1em] px-6 py-3.5 rounded-md transition-colors"
+              >
+                <span>Add More Items</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link
+                href="/cart"
+                className="inline-flex items-center gap-2 bg-white border border-zinc-300 hover:border-[#B87D2B] text-zinc-800 hover:text-[#B87D2B] font-bold text-xs uppercase tracking-[0.1em] px-6 py-3.5 rounded-md transition-colors"
+              >
+                <ArrowLeft className="w-4 h-4" />
+                <span>View Cart</span>
+              </Link>
+            </div>
           </div>
         ) : (
           <div className="space-y-8">

@@ -39,13 +39,17 @@ export default function CartPage() {
     removeCoupon,
     freeShippingThreshold,
     amountNeededForFreeShipping,
+    minimumOrderAmount,
+    amountNeededForMinimumOrder,
+    meetsMinimumOrder,
   } = useCart();
 
   const [couponInput, setCouponInput] = useState('');
 
   const shippingCost = cart.length === 0 ? 0 : amountNeededForFreeShipping === 0 ? 0 : 4.99;
   const grandTotal = total + shippingCost;
-  const progressPercent = Math.min(100, (subtotal / freeShippingThreshold) * 100);
+  const progressPercent = Math.min(100, (subtotal / minimumOrderAmount) * 100);
+  const shippingProgressPercent = Math.min(100, (subtotal / freeShippingThreshold) * 100);
 
   const handleCouponSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -114,18 +118,19 @@ export default function CartPage() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             {/* Left Column: WooCommerce Cart Table + Coupon Bar */}
             <div className="lg:col-span-8 space-y-6">
-              {/* Free Shipping Progress Notice */}
+              {/* Minimum Order & Free Shipping Progress Notice */}
               <div className="bg-zinc-50 border border-zinc-200 rounded-xl p-4 sm:p-5">
-                {amountNeededForFreeShipping > 0 ? (
+                {!meetsMinimumOrder ? (
                   <div className="space-y-2.5">
-                    <div className="flex items-center justify-between text-xs">
-                      <span className="inline-flex items-center gap-2 text-zinc-700">
-                        <Truck className="w-4 h-4 text-[#B87D2B]" />
-                        Add{' '}
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <span className="inline-flex items-center gap-2 text-zinc-800 font-bold">
+                        <ShoppingBag className="w-4 h-4 text-[#B87D2B]" />
+                        Minimum order is{' '}
+                        <span className="tabular-nums">${minimumOrderAmount.toFixed(2)}</span> — add{' '}
                         <strong className="text-[#B87D2B] tabular-nums">
-                          ${amountNeededForFreeShipping.toFixed(2)}
+                          ${amountNeededForMinimumOrder.toFixed(2)}
                         </strong>{' '}
-                        more to qualify for free expedited US shipping
+                        more to proceed to checkout
                       </span>
                       <span className="text-zinc-500 tabular-nums">
                         {Math.round(progressPercent)}%
@@ -138,10 +143,35 @@ export default function CartPage() {
                       />
                     </div>
                   </div>
+                ) : amountNeededForFreeShipping > 0 ? (
+                  <div className="space-y-2.5">
+                    <div className="flex items-center justify-between text-xs">
+                      <span className="inline-flex items-center gap-2 text-zinc-700">
+                        <Truck className="w-4 h-4 text-[#B87D2B]" />
+                        Add{' '}
+                        <strong className="text-[#B87D2B] tabular-nums">
+                          ${amountNeededForFreeShipping.toFixed(2)}
+                        </strong>{' '}
+                        more to qualify for free expedited US shipping
+                      </span>
+                      <span className="text-zinc-500 tabular-nums">
+                        {Math.round(shippingProgressPercent)}%
+                      </span>
+                    </div>
+                    <div className="w-full h-1.5 bg-zinc-200 rounded-full overflow-hidden">
+                      <div
+                        className="h-full bg-[#B87D2B] transition-all duration-300"
+                        style={{ width: `${shippingProgressPercent}%` }}
+                      />
+                    </div>
+                  </div>
                 ) : (
                   <div className="flex items-center gap-2 text-xs font-bold text-emerald-700">
                     <Check className="w-4 h-4" />
-                    <span>Your order qualifies for complimentary expedited US shipping.</span>
+                    <span>
+                      ${minimumOrderAmount.toFixed(0)} minimum met · Complimentary expedited US
+                      shipping unlocked.
+                    </span>
                   </div>
                 )}
               </div>
@@ -327,13 +357,31 @@ export default function CartPage() {
                 </div>
               </div>
 
-              <Link
-                href="/checkout"
-                className="w-full bg-[#B87D2B] hover:bg-[#9F6A21] text-white font-bold text-xs uppercase tracking-[0.12em] py-4 rounded-md transition-colors flex items-center justify-center gap-2"
-              >
-                <span>Proceed to Checkout</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
+              {meetsMinimumOrder ? (
+                <Link
+                  href="/checkout"
+                  className="w-full bg-[#B87D2B] hover:bg-[#9F6A21] text-white font-bold text-xs uppercase tracking-[0.12em] py-4 rounded-md transition-colors flex items-center justify-center gap-2"
+                >
+                  <span>Proceed to Checkout</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+              ) : (
+                <div className="space-y-2.5">
+                  <button
+                    type="button"
+                    disabled
+                    className="w-full bg-zinc-200 text-zinc-500 font-bold text-xs uppercase tracking-[0.12em] py-4 rounded-md flex items-center justify-center gap-2 cursor-not-allowed"
+                  >
+                    <span>Minimum Order ${minimumOrderAmount.toFixed(2)}</span>
+                  </button>
+                  <p className="text-xs text-center text-zinc-600 tabular-nums">
+                    Add <strong className="text-[#B87D2B]">${amountNeededForMinimumOrder.toFixed(2)}</strong> more to unlock checkout.{' '}
+                    <Link href="/shop" className="text-[#B87D2B] font-bold hover:underline">
+                      Shop now
+                    </Link>
+                  </p>
+                </div>
+              )}
 
               {/* Accepted Payment Options Display (UI Only) */}
               <div className="pt-4 border-t border-zinc-200 space-y-2.5">

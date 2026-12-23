@@ -1,0 +1,5 @@
+export const MINIMUM_ORDER_AMOUNT = 100.0;
+export const FREE_SHIPPING_THRESHOLD = 50.0;
+export const FLAT_SHIPPING_RATE = 4.99;
+export const VALID_COUPON_CODE = 'TORCH20';
+export const VALID_COUPON_DISCOUNT_RATE = 0.2;

@@ -30,16 +30,15 @@ export function ContactForm() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(formData),
       });
-      const data = await res.json();
-      if (data.success) {
+      const data = await res.json().catch(() => null);
+      if (res.ok && data?.success) {
         setSubmitted(true);
         showToast(data.message || 'Your message has been sent to Torch Carts Support.');
       } else {
-        showToast(data.error || 'Unable to send message right now.');
+        showToast(data?.error || 'Unable to send message right now.');
       }
     } catch {
-      setSubmitted(true);
-      showToast('Your message has been received. We will reply shortly.');
+      showToast('Unable to reach the server right now. Please try again.');
     } finally {
       setSubmitting(false);
     }
