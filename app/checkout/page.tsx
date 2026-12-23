@@ -2,7 +2,6 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import { AnnouncementBar } from '@/components/announcement-bar';
 import { Header } from '@/components/header';
 import { Footer } from '@/components/footer';
@@ -11,53 +10,34 @@ import { SearchOverlay } from '@/components/search-overlay';
 import { AgeGateModal } from '@/components/age-gate-modal';
 import { Toast } from '@/components/toast';
 import { useCart, CartItem } from '@/lib/cart-context';
-import {
-  CheckCircle2,
-  Tag,
-  ShieldCheck,
-  Lock,
-  ArrowRight,
-  ArrowLeft,
-  Smartphone,
-  Wallet,
-  Building2,
-  ShoppingBag,
-} from 'lucide-react';
+import { CheckCircle2, ArrowRight, ArrowLeft } from 'lucide-react';
 
 type PaymentMethodId = 'apple-pay' | 'venmo' | 'chime';
 
 interface PaymentMethodOption {
   id: PaymentMethodId;
   label: string;
-  badge: string;
   description: string;
-  icon: typeof Smartphone;
 }
 
 const PAYMENT_METHODS: PaymentMethodOption[] = [
   {
     id: 'apple-pay',
     label: 'Apple Pay',
-    badge: 'Instant Mobile',
     description:
-      'Select Apple Pay to complete your order quickly. Confirmation and fulfillment instructions will be provided immediately after placing your order.',
-    icon: Smartphone,
+      'Complete your order with Apple Pay. Payment and fulfillment instructions will follow in your confirmation email.',
   },
   {
     id: 'venmo',
     label: 'Venmo',
-    badge: 'Fast Transfer',
     description:
-      'Select Venmo for fast peer-to-peer order checkout. Your order reference and next steps will appear on the confirmation screen.',
-    icon: Wallet,
+      'Pay via Venmo peer-to-peer transfer. Your order reference and payment details will be included on the confirmation screen.',
   },
   {
     id: 'chime',
     label: 'Chime',
-    badge: 'Direct Pay',
     description:
-      'Select Chime to place your order directly without entering card details here. Confirmation details will be sent with your receipt.',
-    icon: Building2,
+      'Send payment directly with Chime. Confirmation details will be sent with your order receipt.',
   },
 ];
 
@@ -83,6 +63,11 @@ interface CompletedOrder {
     notes: string;
   };
 }
+
+const inputClass =
+  'w-full bg-white border border-zinc-300 rounded px-3.5 py-2.5 text-sm text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-[#B87D2B] focus:ring-1 focus:ring-[#B87D2B] transition-colors';
+
+const labelClass = 'block text-xs font-semibold text-zinc-800 mb-1.5';
 
 export default function CheckoutPage() {
   const {
@@ -224,7 +209,7 @@ export default function CheckoutPage() {
     });
 
     clearCart();
-    showToast(`Order #${resolvedOrderId} confirmed via ${chosenMethod.label}.`);
+    showToast(`Order #${resolvedOrderId} received via ${chosenMethod.label}.`);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -233,12 +218,12 @@ export default function CheckoutPage() {
       <AnnouncementBar />
       <Header />
 
-      {/* Checkout Header & WooCommerce Steps */}
-      <section className="border-b border-zinc-200 bg-zinc-50 py-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      {/* Page Heading */}
+      <section className="border-b border-zinc-200 bg-zinc-50 py-8">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <nav
             aria-label="Breadcrumb"
-            className="flex items-center gap-2 text-xs text-zinc-500 mb-4"
+            className="flex items-center gap-2 text-xs text-zinc-500 mb-3"
           >
             <Link href="/" className="hover:text-[#B87D2B] transition-colors">
               Home
@@ -248,241 +233,206 @@ export default function CheckoutPage() {
               Cart
             </Link>
             <span>/</span>
-            <span className="text-zinc-900 font-bold">
+            <span className="text-zinc-900 font-semibold">
               {completedOrder ? 'Order Received' : 'Checkout'}
             </span>
           </nav>
 
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <h1 className="text-3xl sm:text-4xl font-bold text-zinc-900 tracking-tight">
-              {completedOrder ? 'Order Received' : 'Checkout'}
-            </h1>
-
-            <ol className="flex items-center gap-3 text-xs">
-              <li className="text-zinc-500">1. Cart</li>
-              <li className="text-zinc-400">→</li>
-              <li className={completedOrder ? 'text-zinc-500' : 'text-[#B87D2B] font-bold'}>
-                2. Checkout
-              </li>
-              <li className="text-zinc-400">→</li>
-              <li className={completedOrder ? 'text-[#B87D2B] font-bold' : 'text-zinc-500'}>
-                3. Order Received
-              </li>
-            </ol>
-          </div>
+          <h1 className="text-2xl sm:text-3xl font-bold text-zinc-900 tracking-tight">
+            {completedOrder ? 'Order received' : 'Checkout'}
+          </h1>
         </div>
       </section>
 
-      <main className="flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
+      <main className="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-10 sm:py-12">
         {completedOrder ? (
-          <div className="max-w-3xl mx-auto space-y-8">
-            <div className="bg-emerald-50 border border-emerald-200 rounded-xl p-6 sm:p-8 flex items-start gap-4">
-              <CheckCircle2 className="w-7 h-7 text-emerald-600 shrink-0 mt-0.5" />
+          <div className="max-w-3xl space-y-8">
+            <div className="flex items-start gap-3 border border-emerald-200 bg-emerald-50 rounded px-5 py-4">
+              <CheckCircle2 className="w-5 h-5 text-emerald-700 shrink-0 mt-0.5" />
+              <p className="text-sm text-zinc-800">
+                Thank you. Your order <strong className="text-zinc-950">#{completedOrder.orderId}</strong> has been received.
+              </p>
+            </div>
+
+            <dl className="grid grid-cols-2 sm:grid-cols-4 gap-6 border-y border-zinc-200 py-5 text-sm">
               <div>
-                <h2 className="text-2xl font-bold text-zinc-900">
-                  Thank you. Your order has been received.
-                </h2>
-                <p className="text-sm text-zinc-700 mt-1.5 leading-relaxed">
-                  Order <strong className="text-zinc-950">#{completedOrder.orderId}</strong> is
-                  queued for fulfillment. Your selected payment method is{' '}
-                  <strong className="text-[#B87D2B]">{completedOrder.paymentMethodLabel}</strong>.
-                </p>
+                <dt className="text-xs text-zinc-500">Order number</dt>
+                <dd className="font-bold text-zinc-900 mt-1 tabular-nums">
+                  #{completedOrder.orderId}
+                </dd>
               </div>
-            </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-              <div className="bg-zinc-50 border border-zinc-200 rounded-xl p-4">
-                <p className="text-[11px] uppercase text-zinc-500">Order Number</p>
-                <p className="text-sm font-bold text-zinc-900 mt-1">#{completedOrder.orderId}</p>
+              <div>
+                <dt className="text-xs text-zinc-500">Date</dt>
+                <dd className="font-bold text-zinc-900 mt-1">{completedOrder.date}</dd>
               </div>
-              <div className="bg-zinc-50 border border-zinc-200 rounded-xl p-4">
-                <p className="text-[11px] uppercase text-zinc-500">Date</p>
-                <p className="text-sm font-bold text-zinc-900 mt-1">{completedOrder.date}</p>
-              </div>
-              <div className="bg-zinc-50 border border-zinc-200 rounded-xl p-4">
-                <p className="text-[11px] uppercase text-zinc-500">Total</p>
-                <p className="text-sm font-bold text-[#B87D2B] mt-1 tabular-nums">
+              <div>
+                <dt className="text-xs text-zinc-500">Total</dt>
+                <dd className="font-bold text-zinc-900 mt-1 tabular-nums">
                   ${completedOrder.total.toFixed(2)}
-                </p>
+                </dd>
               </div>
-              <div className="bg-zinc-50 border border-zinc-200 rounded-xl p-4">
-                <p className="text-[11px] uppercase text-zinc-500">Payment Method</p>
-                <p className="text-sm font-bold text-zinc-900 mt-1">
+              <div>
+                <dt className="text-xs text-zinc-500">Payment method</dt>
+                <dd className="font-bold text-zinc-900 mt-1">
                   {completedOrder.paymentMethodLabel}
-                </p>
+                </dd>
               </div>
-            </div>
+            </dl>
 
-            <div className="bg-white border border-zinc-200 rounded-xl overflow-hidden">
-              <div className="px-6 py-4 bg-zinc-50 border-b border-zinc-200">
-                <h3 className="text-base font-bold text-zinc-900">Order Details</h3>
-              </div>
-              <div className="p-6 space-y-3 text-sm">
-                {completedOrder.items.map((item) => (
-                  <div
-                    key={item.id}
-                    className="flex items-center justify-between gap-4 pb-3 border-b border-zinc-100"
-                  >
-                    <div>
-                      <p className="text-zinc-900 font-bold">
-                        {item.product.name}{' '}
-                        <span className="text-zinc-500 font-normal">× {item.quantity}</span>
-                      </p>
-                      <p className="text-xs text-zinc-500">{item.selectedFlavor}</p>
-                    </div>
-                    <span className="tabular-nums font-bold text-zinc-900">
-                      ${(item.product.price * item.quantity).toFixed(2)}
-                    </span>
-                  </div>
-                ))}
-
-                <div className="space-y-2 pt-2 text-xs tabular-nums">
-                  <div className="flex justify-between text-zinc-600">
-                    <span>Subtotal</span>
-                    <span className="text-zinc-900 font-bold">
+            <div>
+              <h2 className="text-lg font-bold text-zinc-900 mb-3">Order details</h2>
+              <table className="w-full text-sm border border-zinc-200 border-collapse">
+                <thead>
+                  <tr className="bg-zinc-50 border-b border-zinc-200 text-left text-xs font-semibold text-zinc-700">
+                    <th className="py-3 px-4">Product</th>
+                    <th className="py-3 px-4 text-right">Total</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-zinc-200">
+                  {completedOrder.items.map((item) => (
+                    <tr key={item.id}>
+                      <td className="py-3 px-4 text-zinc-800">
+                        {item.product.name} ({item.selectedFlavor}){' '}
+                        <strong className="text-zinc-900">× {item.quantity}</strong>
+                      </td>
+                      <td className="py-3 px-4 text-right font-semibold tabular-nums">
+                        ${(item.product.price * item.quantity).toFixed(2)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+                <tfoot className="bg-zinc-50 divide-y divide-zinc-200 border-t border-zinc-200 text-sm">
+                  <tr>
+                    <th className="py-3 px-4 text-left font-semibold text-zinc-700">Subtotal</th>
+                    <td className="py-3 px-4 text-right font-semibold tabular-nums">
                       ${completedOrder.subtotal.toFixed(2)}
-                    </span>
-                  </div>
+                    </td>
+                  </tr>
                   {completedOrder.discount > 0 && (
-                    <div className="flex justify-between text-emerald-700 font-bold">
-                      <span>Discount</span>
-                      <span>-${completedOrder.discount.toFixed(2)}</span>
-                    </div>
+                    <tr>
+                      <th className="py-3 px-4 text-left font-semibold text-emerald-700">
+                        Discount
+                      </th>
+                      <td className="py-3 px-4 text-right font-semibold text-emerald-700 tabular-nums">
+                        -${completedOrder.discount.toFixed(2)}
+                      </td>
+                    </tr>
                   )}
-                  <div className="flex justify-between text-zinc-600">
-                    <span>Shipping</span>
-                    <span className="text-zinc-900 font-bold">
+                  <tr>
+                    <th className="py-3 px-4 text-left font-semibold text-zinc-700">Shipping</th>
+                    <td className="py-3 px-4 text-right font-semibold tabular-nums">
                       {completedOrder.shipping === 0
-                        ? 'FREE Expedited'
+                        ? 'Free shipping'
                         : `$${completedOrder.shipping.toFixed(2)}`}
-                    </span>
-                  </div>
-                  <div className="flex justify-between text-base font-bold text-zinc-900 pt-3 border-t border-zinc-200">
-                    <span>Total</span>
-                    <span className="text-[#B87D2B]">${completedOrder.total.toFixed(2)}</span>
-                  </div>
-                </div>
-              </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <th className="py-3 px-4 text-left font-bold text-zinc-900">Total</th>
+                    <td className="py-3 px-4 text-right font-bold text-zinc-900 tabular-nums">
+                      ${completedOrder.total.toFixed(2)}
+                    </td>
+                  </tr>
+                </tfoot>
+              </table>
             </div>
 
-            <div className="bg-zinc-50 border border-zinc-200 rounded-xl p-6 space-y-2 text-sm text-zinc-600">
-              <h3 className="text-base font-bold text-zinc-900 mb-2">
-                Shipping &amp; Billing Address
-              </h3>
-              <p className="text-zinc-900 font-bold">
+            <div className="border-t border-zinc-200 pt-6 space-y-1 text-sm text-zinc-700">
+              <h2 className="text-lg font-bold text-zinc-900 mb-2">Billing address</h2>
+              <p>
                 {completedOrder.customer.firstName} {completedOrder.customer.lastName}
               </p>
               <p>
                 {completedOrder.customer.address}
-                {completedOrder.customer.apartment ? `, ${completedOrder.customer.apartment}` : ''}
+                {completedOrder.customer.apartment
+                  ? `, ${completedOrder.customer.apartment}`
+                  : ''}
               </p>
               <p>
                 {completedOrder.customer.city}, {completedOrder.customer.state}{' '}
                 {completedOrder.customer.zip}
               </p>
-              <p className="text-xs text-zinc-500 pt-1">
-                {completedOrder.customer.email} · {completedOrder.customer.phone}
-              </p>
+              <p className="pt-1 text-zinc-500">{completedOrder.customer.phone}</p>
+              <p className="text-zinc-500">{completedOrder.customer.email}</p>
             </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-4">
+            <div className="pt-2 flex flex-wrap items-center gap-4">
               <Link
                 href="/shop"
-                className="inline-flex items-center gap-2 bg-[#B87D2B] hover:bg-[#9F6A21] text-white font-bold text-xs uppercase tracking-[0.1em] px-6 py-3.5 rounded-md transition-colors"
+                className="inline-flex items-center gap-2 bg-[#B87D2B] hover:bg-[#9F6A21] text-white font-semibold text-sm px-6 py-2.5 rounded transition-colors"
               >
-                <span>Continue Shopping</span>
+                <span>Return to shop</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
                 href="/shipping-policy"
-                className="text-xs font-bold text-zinc-600 hover:text-[#B87D2B] transition-colors"
+                className="text-sm text-zinc-600 hover:text-[#B87D2B] underline underline-offset-4 transition-colors"
               >
-                View Shipping Policy
+                Shipping policy
               </Link>
             </div>
           </div>
         ) : cart.length === 0 ? (
-          <div className="bg-zinc-50 border border-zinc-200 rounded-xl p-12 text-center max-w-xl mx-auto space-y-5">
-            <div className="w-16 h-16 rounded-xl bg-white border border-zinc-200 flex items-center justify-center mx-auto">
-              <ShoppingBag className="w-7 h-7 text-[#B87D2B]" />
-            </div>
-            <div>
-              <h2 className="text-2xl font-bold text-zinc-900">No items in your cart</h2>
-              <p className="text-sm text-zinc-600 mt-2">
-                Add items from our shop before proceeding to checkout. Minimum order is $
-                {minimumOrderAmount.toFixed(2)}.
-              </p>
-            </div>
+          <div className="border border-zinc-200 bg-zinc-50 rounded p-10 text-center max-w-lg mx-auto space-y-4">
+            <h2 className="text-xl font-bold text-zinc-900">Your cart is currently empty</h2>
+            <p className="text-sm text-zinc-600">
+              Add items from the shop to place an order. Minimum order is $
+              {minimumOrderAmount.toFixed(2)}.
+            </p>
             <Link
               href="/shop"
-              className="inline-flex items-center gap-2 bg-[#B87D2B] hover:bg-[#9F6A21] text-white font-bold text-xs uppercase tracking-[0.1em] px-7 py-3.5 rounded-md transition-colors"
+              className="inline-flex items-center gap-2 bg-[#B87D2B] hover:bg-[#9F6A21] text-white font-semibold text-sm px-6 py-2.5 rounded transition-colors"
             >
-              <span>Explore Shop</span>
+              <span>Return to shop</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
         ) : !meetsMinimumOrder ? (
-          <div className="bg-zinc-50 border border-zinc-200 rounded-xl p-12 text-center max-w-xl mx-auto space-y-5">
-            <div className="w-16 h-16 rounded-xl bg-white border border-zinc-200 flex items-center justify-center mx-auto">
-              <ShoppingBag className="w-7 h-7 text-[#B87D2B]" />
-            </div>
-            <div className="space-y-2">
-              <h2 className="text-2xl font-bold text-zinc-900">
-                Minimum order is ${minimumOrderAmount.toFixed(2)}
-              </h2>
-              <p className="text-sm text-zinc-600 tabular-nums">
-                Your current subtotal is{' '}
-                <strong className="text-zinc-900">${subtotal.toFixed(2)}</strong>. Please add{' '}
-                <strong className="text-[#B87D2B]">
-                  ${amountNeededForMinimumOrder.toFixed(2)}
-                </strong>{' '}
-                more in items to continue to checkout.
-              </p>
-            </div>
-            <div className="w-full max-w-sm mx-auto h-2 bg-zinc-200 rounded-full overflow-hidden">
-              <div
-                className="h-full bg-[#B87D2B] transition-all duration-300"
-                style={{
-                  width: `${Math.min(100, (subtotal / minimumOrderAmount) * 100)}%`,
-                }}
-              />
-            </div>
+          <div className="border border-zinc-200 bg-zinc-50 rounded p-10 text-center max-w-lg mx-auto space-y-4">
+            <h2 className="text-xl font-bold text-zinc-900">
+              Minimum order is ${minimumOrderAmount.toFixed(2)}
+            </h2>
+            <p className="text-sm text-zinc-600 tabular-nums">
+              Your current subtotal is <strong>${subtotal.toFixed(2)}</strong>. Add{' '}
+              <strong className="text-[#B87D2B]">
+                ${amountNeededForMinimumOrder.toFixed(2)}
+              </strong>{' '}
+              more to proceed to checkout.
+            </p>
             <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
               <Link
                 href="/shop"
-                className="inline-flex items-center gap-2 bg-[#B87D2B] hover:bg-[#9F6A21] text-white font-bold text-xs uppercase tracking-[0.1em] px-6 py-3.5 rounded-md transition-colors"
+                className="inline-flex items-center gap-2 bg-[#B87D2B] hover:bg-[#9F6A21] text-white font-semibold text-sm px-6 py-2.5 rounded transition-colors"
               >
-                <span>Add More Items</span>
+                <span>Continue shopping</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
                 href="/cart"
-                className="inline-flex items-center gap-2 bg-white border border-zinc-300 hover:border-[#B87D2B] text-zinc-800 hover:text-[#B87D2B] font-bold text-xs uppercase tracking-[0.1em] px-6 py-3.5 rounded-md transition-colors"
+                className="inline-flex items-center gap-2 border border-zinc-300 bg-white hover:border-[#B87D2B] text-zinc-800 hover:text-[#B87D2B] font-semibold text-sm px-5 py-2.5 rounded transition-colors"
               >
                 <ArrowLeft className="w-4 h-4" />
-                <span>View Cart</span>
+                <span>View cart</span>
               </Link>
             </div>
           </div>
         ) : (
           <div className="space-y-8">
-            {/* WooCommerce Collapsible Coupon Notice */}
-            <div className="bg-zinc-50 border border-zinc-200 rounded-xl p-4 sm:p-5">
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                <div className="flex items-center gap-2 text-zinc-700">
-                  <Tag className="w-4 h-4 text-[#B87D2B]" />
-                  <span>Have a coupon?</span>
+            {/* Classic WooCommerce Coupon Toggle */}
+            <div className="border-t-2 border-[#B87D2B] bg-zinc-50 px-5 py-3.5 text-sm text-zinc-700">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <span>
+                  Have a coupon?{' '}
                   <button
                     type="button"
                     onClick={() => setShowCouponField((prev) => !prev)}
-                    className="text-[#B87D2B] hover:underline font-bold"
+                    className="text-[#B87D2B] font-semibold hover:underline"
                   >
-                    {showCouponField ? 'Hide coupon form' : 'Click here to enter your code'}
+                    {showCouponField ? 'Hide coupon field' : 'Click here to enter your code'}
                   </button>
-                </div>
+                </span>
                 {couponCode && (
-                  <span className="font-bold text-emerald-700">
-                    Active: {couponCode} (-20%){' '}
+                  <span className="text-xs font-semibold text-emerald-700">
+                    Coupon applied: {couponCode} (-20%){' '}
                     <button
                       type="button"
                       onClick={removeCoupon}
@@ -497,192 +447,196 @@ export default function CheckoutPage() {
               {showCouponField && !couponCode && (
                 <form
                   onSubmit={handleApplyCoupon}
-                  className="mt-4 pt-4 border-t border-zinc-200 flex flex-col sm:flex-row gap-2.5 max-w-md"
+                  className="mt-3 pt-3 border-t border-zinc-200 flex flex-col sm:flex-row gap-2.5 max-w-md"
                 >
                   <input
                     type="text"
                     value={couponInput}
                     onChange={(e) => setCouponInput(e.target.value)}
-                    placeholder="Enter coupon code (TORCH20)"
-                    className="flex-1 bg-white border border-zinc-300 rounded-md px-3.5 py-2.5 text-xs text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-[#B87D2B]"
+                    placeholder="Coupon code (TORCH20)"
+                    className={inputClass}
                   />
                   <button
                     type="submit"
-                    className="bg-[#B87D2B] hover:bg-[#9F6A21] text-white font-bold text-xs uppercase tracking-[0.1em] px-5 py-2.5 rounded-md transition-colors"
+                    className="bg-zinc-900 hover:bg-[#B87D2B] text-white font-semibold text-sm px-5 py-2.5 rounded transition-colors whitespace-nowrap shrink-0"
                   >
-                    Apply
+                    Apply coupon
                   </button>
                 </form>
               )}
             </div>
 
+            {/* Classic Two-Column WooCommerce Order Form */}
             <form
               onSubmit={handlePlaceOrder}
-              className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start"
+              className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start"
             >
-              {/* Left Column: Billing & Shipping Details */}
-              <div className="lg:col-span-7 bg-white border border-zinc-200 rounded-xl p-6 sm:p-8 space-y-6">
-                <div className="flex items-center justify-between pb-4 border-b border-zinc-200">
-                  <h2 className="text-xl font-bold text-zinc-900">
-                    Billing &amp; Shipping Details
-                  </h2>
+              {/* Left Column: Billing Details */}
+              <div className="lg:col-span-7 space-y-5">
+                <div className="flex items-baseline justify-between border-b border-zinc-200 pb-3">
+                  <h2 className="text-xl font-bold text-zinc-900">Billing details</h2>
                   <Link
                     href="/cart"
-                    className="text-xs font-bold text-zinc-600 hover:text-[#B87D2B] inline-flex items-center gap-1 transition-colors"
+                    className="text-xs font-semibold text-zinc-600 hover:text-[#B87D2B] underline underline-offset-4 transition-colors"
                   >
-                    <ArrowLeft className="w-3.5 h-3.5" />
-                    Edit Cart
+                    Edit cart
                   </Link>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="space-y-1.5">
-                    <label htmlFor="firstName" className="text-xs font-bold text-zinc-700 block">
-                      First Name *
+                  <div>
+                    <label htmlFor="firstName" className={labelClass}>
+                      First name <span className="text-rose-600">*</span>
                     </label>
                     <input
                       id="firstName"
                       name="firstName"
                       type="text"
                       required
+                      autoComplete="given-name"
                       value={formData.firstName}
                       onChange={handleFieldChange}
-                      placeholder="Jordan"
-                      className="w-full bg-white border border-zinc-300 rounded-md px-3.5 py-3 text-sm text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-[#B87D2B]"
+                      className={inputClass}
                     />
                   </div>
-                  <div className="space-y-1.5">
-                    <label htmlFor="lastName" className="text-xs font-bold text-zinc-700 block">
-                      Last Name *
+                  <div>
+                    <label htmlFor="lastName" className={labelClass}>
+                      Last name <span className="text-rose-600">*</span>
                     </label>
                     <input
                       id="lastName"
                       name="lastName"
                       type="text"
                       required
+                      autoComplete="family-name"
                       value={formData.lastName}
                       onChange={handleFieldChange}
-                      placeholder="Taylor"
-                      className="w-full bg-white border border-zinc-300 rounded-md px-3.5 py-3 text-sm text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-[#B87D2B]"
+                      className={inputClass}
                     />
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="space-y-1.5">
-                    <label htmlFor="email" className="text-xs font-bold text-zinc-700 block">
-                      Email Address *
-                    </label>
-                    <input
-                      id="email"
-                      name="email"
-                      type="email"
-                      required
-                      value={formData.email}
-                      onChange={handleFieldChange}
-                      placeholder="you@example.com"
-                      className="w-full bg-white border border-zinc-300 rounded-md px-3.5 py-3 text-sm text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-[#B87D2B]"
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <label htmlFor="phone" className="text-xs font-bold text-zinc-700 block">
-                      Phone Number *
-                    </label>
-                    <input
-                      id="phone"
-                      name="phone"
-                      type="tel"
-                      required
-                      value={formData.phone}
-                      onChange={handleFieldChange}
-                      placeholder="(555) 234-5678"
-                      className="w-full bg-white border border-zinc-300 rounded-md px-3.5 py-3 text-sm text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-[#B87D2B]"
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-1.5">
-                  <label htmlFor="address" className="text-xs font-bold text-zinc-700 block">
-                    Street Address *
+                <div>
+                  <label htmlFor="address" className={labelClass}>
+                    Street address <span className="text-rose-600">*</span>
                   </label>
                   <input
                     id="address"
                     name="address"
                     type="text"
                     required
+                    autoComplete="address-line1"
                     value={formData.address}
                     onChange={handleFieldChange}
                     placeholder="House number and street name"
-                    className="w-full bg-white border border-zinc-300 rounded-md px-3.5 py-3 text-sm text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-[#B87D2B]"
+                    className={inputClass}
                   />
                 </div>
 
-                <div className="space-y-1.5">
-                  <label htmlFor="apartment" className="text-xs font-bold text-zinc-600 block">
-                    Apartment, Suite, Unit (Optional)
+                <div>
+                  <label htmlFor="apartment" className={labelClass}>
+                    Apartment, suite, unit, etc. (optional)
                   </label>
                   <input
                     id="apartment"
                     name="apartment"
                     type="text"
+                    autoComplete="address-line2"
                     value={formData.apartment}
                     onChange={handleFieldChange}
-                    placeholder="Apt 4B"
-                    className="w-full bg-white border border-zinc-300 rounded-md px-3.5 py-3 text-sm text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-[#B87D2B]"
+                    placeholder="Apartment, suite, unit, etc."
+                    className={inputClass}
                   />
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                  <div className="space-y-1.5">
-                    <label htmlFor="city" className="text-xs font-bold text-zinc-700 block">
-                      Town / City *
+                  <div>
+                    <label htmlFor="city" className={labelClass}>
+                      Town / City <span className="text-rose-600">*</span>
                     </label>
                     <input
                       id="city"
                       name="city"
                       type="text"
                       required
+                      autoComplete="address-level2"
                       value={formData.city}
                       onChange={handleFieldChange}
-                      placeholder="Los Angeles"
-                      className="w-full bg-white border border-zinc-300 rounded-md px-3.5 py-3 text-sm text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-[#B87D2B]"
+                      className={inputClass}
                     />
                   </div>
-                  <div className="space-y-1.5">
-                    <label htmlFor="state" className="text-xs font-bold text-zinc-700 block">
-                      State *
+                  <div>
+                    <label htmlFor="state" className={labelClass}>
+                      State <span className="text-rose-600">*</span>
                     </label>
                     <input
                       id="state"
                       name="state"
                       type="text"
                       required
+                      autoComplete="address-level1"
                       value={formData.state}
                       onChange={handleFieldChange}
                       placeholder="CA"
-                      className="w-full bg-white border border-zinc-300 rounded-md px-3.5 py-3 text-sm text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-[#B87D2B]"
+                      className={inputClass}
                     />
                   </div>
-                  <div className="space-y-1.5">
-                    <label htmlFor="zip" className="text-xs font-bold text-zinc-700 block">
-                      ZIP Code *
+                  <div>
+                    <label htmlFor="zip" className={labelClass}>
+                      ZIP Code <span className="text-rose-600">*</span>
                     </label>
                     <input
                       id="zip"
                       name="zip"
                       type="text"
                       required
+                      autoComplete="postal-code"
                       value={formData.zip}
                       onChange={handleFieldChange}
-                      placeholder="90001"
-                      className="w-full bg-white border border-zinc-300 rounded-md px-3.5 py-3 text-sm text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-[#B87D2B]"
+                      className={inputClass}
                     />
                   </div>
                 </div>
 
-                <div className="space-y-1.5 pt-2">
-                  <label htmlFor="notes" className="text-xs font-bold text-zinc-600 block">
-                    Order Notes (Optional)
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label htmlFor="phone" className={labelClass}>
+                      Phone <span className="text-rose-600">*</span>
+                    </label>
+                    <input
+                      id="phone"
+                      name="phone"
+                      type="tel"
+                      required
+                      autoComplete="tel"
+                      value={formData.phone}
+                      onChange={handleFieldChange}
+                      className={inputClass}
+                    />
+                  </div>
+                  <div>
+                    <label htmlFor="email" className={labelClass}>
+                      Email address <span className="text-rose-600">*</span>
+                    </label>
+                    <input
+                      id="email"
+                      name="email"
+                      type="email"
+                      required
+                      autoComplete="email"
+                      value={formData.email}
+                      onChange={handleFieldChange}
+                      className={inputClass}
+                    />
+                  </div>
+                </div>
+
+                <div className="pt-2">
+                  <h3 className="text-base font-bold text-zinc-900 border-b border-zinc-200 pb-2 mb-4">
+                    Additional information
+                  </h3>
+                  <label htmlFor="notes" className={labelClass}>
+                    Order notes (optional)
                   </label>
                   <textarea
                     id="notes"
@@ -690,173 +644,142 @@ export default function CheckoutPage() {
                     rows={3}
                     value={formData.notes}
                     onChange={handleFieldChange}
-                    placeholder="Delivery instructions or gate code..."
-                    className="w-full bg-white border border-zinc-300 rounded-md px-3.5 py-3 text-sm text-zinc-900 placeholder-zinc-400 focus:outline-none focus:border-[#B87D2B]"
+                    placeholder="Notes about your order, e.g. special notes for delivery."
+                    className={inputClass}
                   />
                 </div>
               </div>
 
-              {/* Right Column: WooCommerce Your Order & Payment Method Selector */}
-              <div className="lg:col-span-5 bg-zinc-50 border border-zinc-200 rounded-xl p-6 sm:p-7 space-y-6 sticky top-24">
-                <h2 className="text-xl font-bold text-zinc-900 pb-4 border-b border-zinc-200">
-                  Your Order
+              {/* Right Column: Your Order Table + Payment */}
+              <div className="lg:col-span-5 space-y-6 lg:sticky lg:top-24">
+                <h2 className="text-xl font-bold text-zinc-900 border-b border-zinc-200 pb-3">
+                  Your order
                 </h2>
 
-                {/* Itemized Order Lines */}
-                <div className="space-y-3.5 max-h-64 overflow-y-auto pr-1">
-                  {cart.map((item) => (
-                    <div
-                      key={item.id}
-                      className="flex items-center justify-between gap-3 pb-3 border-b border-zinc-200"
-                    >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <div className="relative w-12 h-12 rounded-md bg-white border border-zinc-200 overflow-hidden shrink-0">
-                          <Image
-                            src={item.product.image}
-                            alt={item.product.name}
-                            fill
-                            sizes="48px"
-                            className="object-contain p-1"
-                            referrerPolicy="no-referrer"
-                          />
-                        </div>
-                        <div className="min-w-0">
-                          <p className="text-xs font-bold text-zinc-900 truncate">
-                            {item.product.name}
-                          </p>
-                          <p className="text-[11px] text-zinc-500 truncate">
-                            {item.selectedFlavor} × {item.quantity}
-                          </p>
-                        </div>
-                      </div>
-                      <span className="text-xs font-bold text-zinc-900 tabular-nums shrink-0">
-                        ${(item.product.price * item.quantity).toFixed(2)}
-                      </span>
-                    </div>
-                  ))}
-                </div>
+                <table className="w-full text-sm border border-zinc-200 border-collapse bg-white">
+                  <thead>
+                    <tr className="border-b border-zinc-200 bg-zinc-50 text-left text-xs font-semibold text-zinc-700">
+                      <th className="py-3 px-4">Product</th>
+                      <th className="py-3 px-4 text-right">Subtotal</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-zinc-200">
+                    {cart.map((item) => (
+                      <tr key={item.id}>
+                        <td className="py-3 px-4 text-zinc-700 pr-2">
+                          <span className="text-zinc-900">{item.product.name}</span>
+                          <span className="text-zinc-500"> · {item.selectedFlavor}</span>{' '}
+                          <strong className="text-zinc-900 whitespace-nowrap">
+                            × {item.quantity}
+                          </strong>
+                        </td>
+                        <td className="py-3 px-4 text-right font-semibold text-zinc-900 tabular-nums whitespace-nowrap align-top">
+                          ${(item.product.price * item.quantity).toFixed(2)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                  <tfoot className="divide-y divide-zinc-200 border-t border-zinc-200 bg-zinc-50 text-sm">
+                    <tr>
+                      <th className="py-3 px-4 text-left font-semibold text-zinc-700">
+                        Subtotal
+                      </th>
+                      <td className="py-3 px-4 text-right font-semibold text-zinc-900 tabular-nums">
+                        ${subtotal.toFixed(2)}
+                      </td>
+                    </tr>
+                    {discount > 0 && (
+                      <tr>
+                        <th className="py-3 px-4 text-left font-semibold text-emerald-700">
+                          Coupon: {couponCode}
+                        </th>
+                        <td className="py-3 px-4 text-right font-semibold text-emerald-700 tabular-nums">
+                          -${discount.toFixed(2)}
+                        </td>
+                      </tr>
+                    )}
+                    <tr>
+                      <th className="py-3 px-4 text-left font-semibold text-zinc-700">
+                        Shipping
+                      </th>
+                      <td className="py-3 px-4 text-right font-semibold text-zinc-900 tabular-nums">
+                        {shippingCost === 0 ? 'Free shipping' : `$${shippingCost.toFixed(2)}`}
+                      </td>
+                    </tr>
+                    <tr>
+                      <th className="py-3.5 px-4 text-left font-bold text-zinc-900 text-base">
+                        Total
+                      </th>
+                      <td className="py-3.5 px-4 text-right font-bold text-zinc-900 text-base tabular-nums">
+                        ${grandTotal.toFixed(2)}
+                      </td>
+                    </tr>
+                  </tfoot>
+                </table>
 
-                {/* Totals Breakdown */}
-                <div className="space-y-2 text-xs tabular-nums pt-1">
-                  <div className="flex justify-between text-zinc-600">
-                    <span>Subtotal</span>
-                    <span className="text-zinc-900 font-bold">${subtotal.toFixed(2)}</span>
-                  </div>
-                  {discount > 0 && (
-                    <div className="flex justify-between text-emerald-700 font-bold">
-                      <span>Coupon ({couponCode})</span>
-                      <span>-${discount.toFixed(2)}</span>
-                    </div>
-                  )}
-                  <div className="flex justify-between text-zinc-600">
-                    <span>Shipping</span>
-                    <span className="text-zinc-900 font-bold">
-                      {shippingCost === 0 ? 'FREE Expedited' : `$${shippingCost.toFixed(2)}`}
-                    </span>
-                  </div>
-                  <div className="flex justify-between text-base font-bold text-zinc-900 pt-3 border-t border-zinc-200">
-                    <span>Total</span>
-                    <span className="text-[#B87D2B]">${grandTotal.toFixed(2)}</span>
-                  </div>
-                </div>
-
-                {/* Payment Method Selection: Apple Pay, Venmo, Chime (UI Only, No Integration) */}
-                <div className="space-y-3 pt-4 border-t border-zinc-200">
-                  <p className="text-xs font-bold uppercase tracking-[0.14em] text-zinc-600">
-                    Select Payment Method
-                  </p>
-
-                  <div className="space-y-2.5">
+                {/* Classic WooCommerce Payment Box */}
+                <div className="bg-zinc-50 border border-zinc-200 rounded p-5 space-y-5">
+                  <fieldset className="space-y-3">
+                    <legend className="sr-only">Payment method</legend>
                     {PAYMENT_METHODS.map((method) => {
-                      const Icon = method.icon;
                       const isSelected = selectedPayment === method.id;
-
                       return (
-                        <div
-                          key={method.id}
-                          className={`rounded-lg border transition-colors ${
-                            isSelected
-                              ? 'bg-white border-[#B87D2B] shadow-sm'
-                              : 'bg-white/70 border-zinc-200 hover:border-zinc-400'
-                          }`}
-                        >
-                          <label className="flex items-center justify-between gap-3 p-4 cursor-pointer">
-                            <div className="flex items-center gap-3">
-                              <input
-                                type="radio"
-                                name="paymentMethod"
-                                value={method.id}
-                                checked={isSelected}
-                                onChange={() => setSelectedPayment(method.id)}
-                                className="accent-[#B87D2B] w-4 h-4"
-                              />
-                              <Icon
-                                className={`w-4 h-4 ${
-                                  isSelected ? 'text-[#B87D2B]' : 'text-zinc-500'
-                                }`}
-                              />
-                              <span className="text-sm font-bold text-zinc-900">
-                                {method.label}
-                              </span>
-                            </div>
-                            <span className="text-[10px] font-bold uppercase tracking-[0.1em] text-zinc-500">
-                              {method.badge}
-                            </span>
+                        <div key={method.id} className="space-y-2">
+                          <label className="flex items-center gap-2.5 text-sm font-semibold text-zinc-900 cursor-pointer">
+                            <input
+                              type="radio"
+                              name="paymentMethod"
+                              value={method.id}
+                              checked={isSelected}
+                              onChange={() => setSelectedPayment(method.id)}
+                              className="accent-[#B87D2B] w-4 h-4"
+                            />
+                            <span>{method.label}</span>
                           </label>
-
                           {isSelected && (
-                            <div className="px-4 pb-4 pt-0 text-xs text-zinc-600 leading-relaxed pl-11">
+                            <p className="bg-white border border-zinc-200 rounded px-3.5 py-2.5 text-xs text-zinc-600 leading-relaxed">
                               {method.description}
-                            </div>
+                            </p>
                           )}
                         </div>
                       );
                     })}
-                  </div>
-                </div>
+                  </fieldset>
 
-                {/* 21+ Confirmation Checkbox */}
-                <label className="flex items-start gap-2.5 text-xs text-zinc-600 cursor-pointer pt-1">
-                  <input
-                    type="checkbox"
-                    checked={ageConfirmed}
-                    onChange={(e) => setAgeConfirmed(e.target.checked)}
-                    className="accent-[#B87D2B] mt-0.5 w-4 h-4 shrink-0"
-                  />
-                  <span>
-                    I confirm I am at least 21 years old and agree to the{' '}
-                    <Link
-                      href="/shipping-policy"
-                      className="text-[#B87D2B] hover:underline font-bold"
+                  <div className="border-t border-zinc-200 pt-4 space-y-4">
+                    <label className="flex items-start gap-2.5 text-xs text-zinc-600 cursor-pointer leading-relaxed">
+                      <input
+                        type="checkbox"
+                        checked={ageConfirmed}
+                        onChange={(e) => setAgeConfirmed(e.target.checked)}
+                        className="accent-[#B87D2B] mt-0.5 w-4 h-4 shrink-0"
+                      />
+                      <span>
+                        I confirm I am 21+ years old and agree to the{' '}
+                        <Link
+                          href="/shipping-policy"
+                          className="text-[#B87D2B] hover:underline font-semibold"
+                        >
+                          shipping policy
+                        </Link>
+                        . Your personal data will be used to process your order.
+                      </span>
+                    </label>
+
+                    {errorMessage && (
+                      <p className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded px-3.5 py-2.5 font-semibold">
+                        {errorMessage}
+                      </p>
+                    )}
+
+                    <button
+                      type="submit"
+                      disabled={submitting}
+                      className="w-full bg-[#B87D2B] hover:bg-[#9F6A21] text-white font-bold text-sm py-3.5 px-6 rounded transition-colors disabled:opacity-50"
                     >
-                      Shipping Policy
-                    </Link>
-                    .
-                  </span>
-                </label>
-
-                {errorMessage && (
-                  <p className="text-xs text-rose-700 bg-rose-50 border border-rose-200 rounded-md px-3.5 py-2.5 font-bold">
-                    {errorMessage}
-                  </p>
-                )}
-
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="w-full bg-[#B87D2B] hover:bg-[#9F6A21] text-white font-bold text-xs uppercase tracking-[0.12em] py-4 rounded-md transition-colors flex items-center justify-center gap-2 disabled:opacity-50"
-                >
-                  <Lock className="w-3.5 h-3.5" />
-                  <span>
-                    {submitting
-                      ? 'Placing Order...'
-                      : `Place Order — $${grandTotal.toFixed(2)}`}
-                  </span>
-                </button>
-
-                <div className="flex items-center justify-center gap-2 text-[11px] text-zinc-500">
-                  <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-                  <span>Discreet Plain Packaging · 24–48h Dispatch</span>
+                      {submitting ? 'Placing order...' : `Place order ($${grandTotal.toFixed(2)})`}
+                    </button>
+                  </div>
                 </div>
               </div>
             </form>

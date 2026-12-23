@@ -3,6 +3,7 @@ import { Comic_Neue } from 'next/font/google';
 import './globals.css';
 import { CartProvider } from '@/lib/cart-context';
 import { PRODUCTS, HOMEPAGE_FAQS } from '@/lib/products';
+import { ALL_SEO_KEYWORDS } from '@/lib/seo-keywords';
 
 const comicNeue = Comic_Neue({
   subsets: ['latin'],
@@ -31,21 +32,15 @@ export const metadata: Metadata = {
   },
   description: SITE_DESCRIPTION,
   applicationName: SITE_NAME,
-  keywords: [
-    'Torch Carts',
-    'Torch Disposables',
-    'Torch5 Collection',
-    'THC-A Live Resin Vape',
-    'Liquid Diamond Cartridges',
-    'Torch Gummies',
-    'Premium Vape Shop',
-    'Lab Tested Hemp Vapes',
-  ],
+  keywords: ALL_SEO_KEYWORDS,
   authors: [{ name: SITE_NAME, url: SITE_URL }],
   creator: SITE_NAME,
   publisher: SITE_NAME,
   alternates: {
     canonical: '/',
+  },
+  verification: {
+    google: 'LK47J9AEVY3ke0yTsJhJ9uX3FA263IjdlZYc5WG003w',
   },
   icons: {
     icon: [
@@ -207,7 +202,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       >
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(structuredData).replace(/</g, '\\u003c'),
+          }}
         />
         <CartProvider>{children}</CartProvider>
       </body>

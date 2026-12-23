@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next';
 import { PRODUCTS, PRODUCT_CATEGORIES, BLOG_POSTS } from '@/lib/products';
+import { SEO_GUIDES } from '@/lib/seo-keywords';
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://torchcarts.com';
 
@@ -51,6 +52,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: 'weekly',
       priority: 0.85,
     },
+    {
+      url: `${SITE_URL}/guides`,
+      lastModified: now,
+      changeFrequency: 'weekly',
+      priority: 0.85,
+    },
   ];
 
   const categoryRoutes: MetadataRoute.Sitemap = PRODUCT_CATEGORIES.map((category) => ({
@@ -81,11 +88,19 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.4,
   }));
 
+  const guideRoutes: MetadataRoute.Sitemap = SEO_GUIDES.map((guide) => ({
+    url: `${SITE_URL}/guides/${guide.slug}`,
+    lastModified: now,
+    changeFrequency: 'monthly',
+    priority: 0.8,
+  }));
+
   return [
     ...staticRoutes,
     ...categoryRoutes,
     ...productRoutes,
     ...blogRoutes,
+    ...guideRoutes,
     ...legalRoutes,
   ];
 }
