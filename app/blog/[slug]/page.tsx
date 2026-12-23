@@ -12,6 +12,8 @@ import { AgeGateModal } from '@/components/age-gate-modal';
 import { Toast } from '@/components/toast';
 import { Calendar, Clock, ArrowLeft, ArrowRight } from 'lucide-react';
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://torchcarts.com';
+
 interface BlogPostPageProps {
   params: Promise<{ slug: string }>;
 }
@@ -29,6 +31,19 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
     title: post.title,
     description: post.excerpt,
     alternates: { canonical: `/blog/${post.slug}` },
+    openGraph: {
+      title: post.title,
+      description: post.excerpt,
+      url: `${SITE_URL}/blog/${post.slug}`,
+      type: 'article',
+      images: post.image ? [{ url: post.image, alt: post.title }] : undefined,
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: post.title,
+      description: post.excerpt,
+      images: post.image ? [post.image] : undefined,
+    },
   };
 }
 
@@ -38,8 +53,48 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
 
   if (!post) notFound();
 
+  const structuredData = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_URL}/` },
+          { '@type': 'ListItem', position: 2, name: 'Blog', item: `${SITE_URL}/blog` },
+          { '@type': 'ListItem', position: 3, name: post.title, item: `${SITE_URL}/blog/${post.slug}` },
+        ],
+      },
+      {
+        '@type': 'BlogPosting',
+        headline: post.title,
+        description: post.excerpt,
+        image: post.image,
+        author: { '@type': 'Person', name: post.author },
+        datePublished: post.date,
+        mainEntityOfPage: `${SITE_URL}/blog/${post.slug}`,
+        publisher: {
+          '@type': 'Organization',
+          name: 'Torch Carts',
+          url: SITE_URL,
+          logo: {
+            '@type': 'ImageObject',
+            url: `${SITE_URL}/assets/aistudio/images_edee2a51.png`,
+            width: 738,
+            height: 228,
+          },
+        },
+      },
+    ],
+  };
+
   return (
     <div className="min-h-screen bg-white text-zinc-900 flex flex-col">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(structuredData).replace(/</g, '\\u003c'),
+        }}
+      />
       <AnnouncementBar />
       <Header />
 

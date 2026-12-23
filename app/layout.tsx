@@ -14,9 +14,9 @@ const comicNeue = Comic_Neue({
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || 'https://torchcarts.com';
 const SITE_NAME = 'Torch Carts';
-const SITE_TITLE = 'Torch Carts | Premium THC-A Live Resin Vapes, Carts & Disposables';
+const SITE_TITLE = 'Torch Carts | Official THC-A Vape Carts & Disposables';
 const SITE_DESCRIPTION =
-  'Shop official Torch Carts THC-A liquid diamond disposables, 510 cartridges, Torch5 Anniversary editions, and gummies. Lab-tested & discreet US shipping.';
+  'Shop official Torch Carts THC-A liquid diamond disposables, 510 vape carts, and gummies. Lab-tested, 2018 Farm Bill compliant, discreet US shipping.';
 
 export const viewport: Viewport = {
   themeColor: '#FFFFFF',

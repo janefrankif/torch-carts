@@ -85,6 +85,19 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
           availability: product.inStock
             ? 'https://schema.org/InStock'
             : 'https://schema.org/OutOfStock',
+          itemCondition: 'https://schema.org/NewCondition',
+          shippingDetails: {
+            '@type': 'OfferShippingDetails',
+            shippingRate: {
+              '@type': 'MonetaryAmount',
+              value: product.price >= 50 ? '0.00' : '4.99',
+              currency: 'USD',
+            },
+            shippingDestination: {
+              '@type': 'DefinedRegion',
+              addressCountry: 'US',
+            },
+          },
         },
         aggregateRating: {
           '@type': 'AggregateRating',
@@ -118,7 +131,9 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
     <div className="min-h-screen bg-white text-zinc-900 flex flex-col">
       <script
         type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(productSchema) }}
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(productSchema).replace(/</g, '\\u003c'),
+        }}
       />
       <AnnouncementBar />
       <Header />

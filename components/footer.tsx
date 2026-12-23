@@ -9,10 +9,6 @@ import {
   ShieldCheck,
   CheckCircle2,
   Mail,
-  Instagram,
-  Twitter,
-  Facebook,
-  Youtube,
   Smartphone,
   Wallet,
   Building2,
@@ -152,35 +148,16 @@ export function Footer() {
               </div>
             </div>
 
-            <div className="flex items-center gap-2 pt-1">
+            <div className="pt-1 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-zinc-400">
               <a
-                href="#"
-                className="w-8 h-8 rounded-md bg-zinc-950 hover:bg-zinc-900 text-zinc-400 hover:text-[#B87D2B] border border-zinc-800 flex items-center justify-center transition-colors"
-                aria-label="Instagram"
+                href="mailto:support@torchcarts.com"
+                className="inline-flex items-center gap-1.5 hover:text-[#B87D2B] transition-colors"
               >
-                <Instagram className="w-4 h-4" />
+                <Mail className="w-3.5 h-3.5 text-[#B87D2B]" />
+                <span>support@torchcarts.com</span>
               </a>
-              <a
-                href="#"
-                className="w-8 h-8 rounded-md bg-zinc-950 hover:bg-zinc-900 text-zinc-400 hover:text-[#B87D2B] border border-zinc-800 flex items-center justify-center transition-colors"
-                aria-label="Twitter"
-              >
-                <Twitter className="w-4 h-4" />
-              </a>
-              <a
-                href="#"
-                className="w-8 h-8 rounded-md bg-zinc-950 hover:bg-zinc-900 text-zinc-400 hover:text-[#B87D2B] border border-zinc-800 flex items-center justify-center transition-colors"
-                aria-label="Facebook"
-              >
-                <Facebook className="w-4 h-4" />
-              </a>
-              <a
-                href="#"
-                className="w-8 h-8 rounded-md bg-zinc-950 hover:bg-zinc-900 text-zinc-400 hover:text-[#B87D2B] border border-zinc-800 flex items-center justify-center transition-colors"
-                aria-label="YouTube"
-              >
-                <Youtube className="w-4 h-4" />
-              </a>
+              <span aria-hidden="true" className="text-zinc-700">·</span>
+              <span>© {new Date().getFullYear()} Torch Carts</span>
             </div>
           </div>
 
